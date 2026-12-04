@@ -2,7 +2,7 @@
 
 [![Release](https://img.shields.io/github/v/release/FVsonar/github-chinese?display_name=tag&label=release)](https://github.com/FVsonar/github-chinese/releases)
 [![License](https://img.shields.io/github/license/FVsonar/github-chinese)](LICENSE)
-[![GreasyFork](https://img.shields.io/badge/GreasyFork-2.0.3-0f9d58)](https://greasyfork.org/zh-CN/scripts/596491)
+[![GreasyFork](https://img.shields.io/badge/GreasyFork-install-0f9d58)](https://greasyfork.org/zh-CN/scripts/596491)
 
 把 GitHub 网页界面汉化成简体中文的用户脚本，适用于 **篡改猴 / Tampermonkey**、**Violentmonkey** 等脚本管理器。
 

@@ -111,6 +111,7 @@ dist/dict.js ── @require（固定 commit SHA）──┐
 ├── .github/
 │   ├── ISSUE_TEMPLATE/              # Bug / 翻译补充表单
 │   ├── PULL_REQUEST_TEMPLATE.md
+│   ├── dependabot.yml
 │   └── workflows/
 │       ├── sync-upstream.yml        # 定时同步 + 自动 tag
 │       ├── build.yml                # 构建校验 + 测试

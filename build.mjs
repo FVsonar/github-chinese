@@ -335,30 +335,38 @@ write(dictFile, dictCode);
 //   3) 当前 HEAD（本地开发；若该提交不含 dist/dict.js，@require 会 404）
 //   4) @main（本地首次构建；Tampermonkey 可用，GreasyFork 不收 @main 形式的 @require）
 let dictSha = (process.env.DICT_SHA || '').trim();
+let dictShaSource = dictSha ? 'env' : '';
 if (!/^[a-f0-9]{40}$/i.test(dictSha)) {
+  dictSha = '';
   try {
     const fromFile = fs.readFileSync(path.join(ROOT, 'dict-sha.txt'), 'utf8').trim();
-    if (/^[a-f0-9]{40}$/i.test(fromFile)) dictSha = fromFile;
+    if (/^[a-f0-9]{40}$/i.test(fromFile)) { dictSha = fromFile; dictShaSource = 'file'; }
   } catch { /* 文件不存在 */ }
 }
-if (!/^[a-f0-9]{40}$/i.test(dictSha)) {
+if (!dictSha) {
   try {
     dictSha = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: ROOT, encoding: 'utf8' }).trim();
-    if (!/^[a-f0-9]{40}$/i.test(dictSha)) dictSha = '';
+    if (/^[a-f0-9]{40}$/i.test(dictSha)) dictShaSource = 'head';
+    else dictSha = '';
   } catch {
     dictSha = '';
   }
 }
 if (dictSha) {
-  let committedDict = '';
+  let committedDict = null;
   try {
     committedDict = execFileSync('git', ['show', dictSha + ':dist/dict.js'], { cwd: ROOT, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] });
-  } catch { /* 该 commit 还没有 dict.js */ }
-  if (!committedDict) {
+  } catch { /* 浅克隆里可能取不到该 commit，或该 commit 还没有 dict.js */ }
+  if (committedDict !== null) {
+    if (committedDict !== dictCode) {
+      console.warn('! ' + dictSha.slice(0, 7) + ' 中的 dist/dict.js 与本次构建不一致，请更新 dict-sha.txt 或让 CI 重建');
+    }
+  } else if (dictShaSource === 'head') {
+    // 只有回退到 HEAD 时才必须确认该提交确实带词库；显式 pin 的 SHA 直接信任。
     console.warn('! ' + dictSha.slice(0, 7) + ' 中还没有 dist/dict.js，回退到 @main');
     dictSha = '';
-  } else if (committedDict !== dictCode) {
-    console.warn('! ' + dictSha.slice(0, 7) + ' 中的 dist/dict.js 与本次构建不一致，请更新 dict-sha.txt 或让 CI 重建');
+  } else {
+    console.warn('! 无法校验 ' + dictSha.slice(0, 7) + ' 中的 dist/dict.js（可能是浅克隆），仍使用 dict-sha.txt');
   }
 }
 const dictURL = dictSha ? `${CDN}@${dictSha}/dist/dict.js` : `${CDN}@main/dist/dict.js`;

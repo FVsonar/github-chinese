@@ -1,5 +1,12 @@
 # 更新日志
 
+## 2.0.3
+
+- 文档工程化：新增 [安装与更新说明](docs/INSTALL.md)、[开发与维护指南](docs/MAINTAINER.md)、[GreasyFork 上架与源同步](docs/GREASYFORK.md)，重写 README 的安装、更新、发版与踩坑速查。
+- 真实浏览器测试：`npm run test:e2e` 默认使用本机 Edge **有头模式**，只有显式设置 `E2E_HEADLESS=1` 才无头；避免用无头结果下最终结论。
+- 明确 20 条历史踩坑：jsDelivr `@main` 缓存、GF `@require` SHA、浅克隆构建、函数型规则、弯引号、查询限定符、`li.mt-2`、`data-content`、`documentElement` 时序、TM 权限等。
+- 无翻译行为变更；版本递增用于同步文档、GF 源同步和安装说明。
+
 ## 2.0.2
 
 - 修复 jsDelivr `@main` 分支解析缓存长期陈旧导致安装/自动更新拿到 1.0.0 的问题：脚本更新地址、词库同步地址、安装链接全部改为按 tag 解析的 `@latest`。

@@ -1,0 +1,55 @@
+name: Sync upstream dictionary
+
+on:
+  schedule:
+    # 每 6 小时检查一次上游词库；有变化才提交
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-upstream
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Sync upstream data
+        run: node scripts/sync-upstream.mjs
+
+      - name: Commit dictionary data
+        run: |
+          if git diff --quiet -- locals.js locals.meta.json version.json; then
+            echo "NO_CHANGES=1" >> "$GITHUB_ENV"
+            echo "上游无变化，跳过"
+            exit 0
+          fi
+          node build.mjs
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add locals.js locals.meta.json version.json dist/dict.js
+          git commit -m "chore(sync): 同步上游词库 $(node -p "require('./locals.meta.json').version")"
+
+      - name: Pin dictionary commit and rebuild
+        if: env.NO_CHANGES != '1'
+        run: |
+          SHA=$(git rev-parse HEAD)
+          echo "$SHA" > dict-sha.txt
+          DICT_SHA=$SHA node build.mjs
+          git add main.user.js dist/ dict-sha.txt
+          git commit -m "build: 产物对齐词库 ${SHA:0:7}"
+
+      - name: Push both commits at once
+        if: env.NO_CHANGES != '1'
+        run: git push

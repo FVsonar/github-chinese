@@ -1,95 +1,118 @@
-# GitHub汉化脚本
+# GitHub 汉化脚本 v2
 
-把 GitHub 网页界面汉化成中文的用户脚本（userscript），适用于 **篡改猴 / Tampermonkey**、**Violentmonkey**、**Greasemonkey** 等支持 `@require` 的脚本管理器。
+把 GitHub 网页界面汉化成简体中文的用户脚本，适用于 **篡改猴 / Tampermonkey**、**Violentmonkey** 等脚本管理器。
 
-- 覆盖新版 GitHub **React 顶栏**（Code / Issues / Pull requests / Actions / Projects / Security and quality / Insights / Settings / Agents …）
-- 覆盖仓库页、议题、拉取请求、发布、设置、通知等主要页面
-- 采用**页面级词库 + 忽略规则**，不会误翻仓库名、文件名、代码与 Markdown 正文
-- 支持 GitHub 的 Turbo 局部导航（切页面不用刷新也能继续汉化）
+v2 重新设计了引擎，重点解决四个老问题：**译得不准、覆盖不全、切换时闪英文、词库/脚本不会自动更新**。
+
+## 现在解决了什么
+
+**即时翻译，不再等 React 空闲。** 脚本在 `document-start` 就监听整个文档，解析中的节点在首次绘制前替换；不再使用 800/1600/3000ms 的定时补翻，也不再把顶栏翻译推迟到「渲染空闲 700ms 之后」。React 水合把文本写回英文时，观察器会立刻补翻。
+
+**全站词库兜底，覆盖率显著提升。** 构建时把上游 289 个页面词库中「各页译法一致」的约 1.4 万条词条提取成全局词库，任何页面都能命中；各页面特有的差异译法（1,700 余条）和 6,006 条正则规则按页面优先。新版 React 全局导航（Products / Developers / Businesses / Resources / Pricing…）、仓库操作栏、设置页、搜索筛选等都有覆盖。
+
+**译法修正层。** 上游词库中已知的错译/不一致由 `src/overrides.json` 覆盖，例如 `Unstar → 取消星标`、`Notifications → 通知`；`Actions` 作为品牌名保持原文。新版界面缺失的 160 余条文案也在这里补齐。
+
+**词库自动同步。** 脚本启动后空闲时从 jsDelivr 拉取 `dist/dict.js`，与本地版本比较，更新后写入脚本管理器缓存并立即重扫当前页；下次打开页面直接从缓存读取，无网络等待。仓库内的 GitHub Actions 每 6 小时同步上游 [maboloshi/github-chinese](https://github.com/maboloshi/github-chinese) 的词库并自动递增版本。
+
+**更新链路。** 脚本的 `@updateURL` 指向 jsDelivr 的 `@main`，脚本管理器按自身周期检查更新；词库则独立于脚本更新，不必等脚本发版。CI 提交 `dist/dict.js` 后会把 `@require` 固定到该 commit 的 SHA，满足 GreasyFork 的 CDN 白名单要求。
 
 ## 安装
 
 | 方式 | 链接 | 说明 |
 | --- | --- | --- |
-| GreasyFork | <https://greasyfork.org/zh-CN/scripts/596491> | 推荐，自动更新 |
-| GitHub Raw | `https://raw.githubusercontent.com/FVsonar/github-chinese/main/main.user.js` | 篡改猴会弹出安装页 |
-| 自包含版 | [`dist/github-chinese-selfcontained.user.js`](https://github.com/FVsonar/github-chinese/blob/main/dist/github-chinese-selfcontained.user.js) | 词库已内联，**不依赖任何 CDN / raw.githubusercontent**，适合网络受限环境 |
-| 离线包 | [Releases · v1.0.0](https://github.com/FVsonar/github-chinese/releases/download/v1.0.0/github-chinese-selfcontained.user.js) | 直接下载 .user.js，双击/拖入浏览器安装 |
+| GreasyFork | <https://greasyfork.org/zh-CN/scripts/596491> | 推荐；上架版本更新到 2.0.0 后可用 |
+| jsDelivr 精简版（国内） | <https://cdn.jsdelivr.net/gh/FVsonar/github-chinese@main/main.user.js> | 国内网络通常可用，篡改猴会弹出安装页 |
+| GitHub Raw | <https://raw.githubusercontent.com/FVsonar/github-chinese/main/main.user.js> | 篡改猴会弹出安装页 |
+| jsDelivr 完整版 | <https://cdn.jsdelivr.net/gh/FVsonar/github-chinese@main/dist/github-chinese-full.user.js> | 词库全部内联，不依赖安装时下载 |
+| 自包含完整版（GitHub） | [`dist/github-chinese-full.user.js`](https://github.com/FVsonar/github-chinese/blob/main/dist/github-chinese-full.user.js) | 词库全部内联，适合网络受限环境 |
 
-> 两个版本 **二选一** 即可（`@name` + `@namespace` 相同，先装矮的再装胖的会直接覆盖升级，不会重复）。
+精简版和完整版 **二选一**：`@name` + `@namespace` 相同，安装另一个会直接覆盖升级。
 
-### 国内网络提示
+> 从 1.x 升到 2.0.0 需要手动更新一次：旧版的更新地址是 `raw.githubusercontent.com`，在国内网络下通常拉不到。
 
-标准版通过 `@require` 拉取词库，地址为 GreasyFork 认可的 CDN：
+## 工作原理
 
 ```
-https://cdn.jsdelivr.net/gh/FVsonar/github-chinese@2f05f22605f7fb3c51fc1f3082fc8c36cd3ddb15/locals.js
+locals.js (上游数据)
+      │  build.mjs：归一化 + 提取全局词库 + 合并 overrides + 正则/标题/忽略规则
+      ▼
+dist/dict.js ── @require（固定 commit SHA）──┐
+      │                                      ▼
+      └── 运行时 6 小时检查 @main ──────► src/engine.js（内联核心词库兜底）
+                                             │
+                                             ▼
+                                      GitHub 页面 DOM
 ```
 
-> `@require` 的地址格式很挑：[GreasyFork 认可的 CDN](https://greasyfork.org/en/help/cdns) 里，
-> jsDelivr 的 GitHub 来源**只允许 `gh/<user>/<repo>@<40 位 commit SHA>` 这一种形式**——
-> 用 `@main`、`@v1.0.0` 这类分支/tag 形式会被直接拒收（`raw.githubusercontent.com` 更不在名单内）。
-> 该 SHA 写在 `build.mjs` 的 `LOCALS_REF`，构建时会校验它对应的 commit 里就是当前的 `locals.js`。
+引擎的优先级：页面差异译法 → 公共词库 → 全局词库 → 日期/相对时间格式化 → 页面正则 + 公共正则。命中后按文本节点写入，保留首尾空白；不碰 `code/pre/kbd/.markdown-body/评论/提交信息/文件列表` 等用户内容。
 
-如果 CDN 不可达，请改用**自包含版**：词库已经写进脚本本体，断网也能汉化。
-
-## 功能开关
-
-安装后在 GitHub 页面点击脚本管理器图标，可以看到菜单命令（由脚本注册），用于切换部分翻译行为、查看/清空本地缓存。
-
-## 目录结构
+## 目录
 
 ```
 .
-├── main.user.js                              # 构建产物：上架用（@require 词库，约 63 KB）
-├── dist/
-│   └── github-chinese-selfcontained.user.js  # 构建产物：自包含版（约 2 MB）
-├── locals.js                                 # 词库（来自上游，GPL-3.0）
 ├── src/
-│   └── main.user.js                          # 上游引擎源码（原始 userscript，构建时取其脚本体）
-├── build.mjs                                 # 构建脚本：node build.mjs
-├── CHANGELOG.md
-└── LICENSE                                   # GPL-3.0
+│   ├── engine.js                    # v2 引擎（构建时注入核心词库）
+│   └── overrides.json               # 译法修正 + 新版界面补充 + 全局正则/忽略规则
+├── locals.js                        # 上游词库数据（CI 自动同步）
+├── locals.meta.json                 # 上游词库版本
+├── version.json                     # 本脚本版本（CI 自动递增 build）
+├── build.mjs                        # 构建：dist/dict.js / main.user.js / 完整版
+├── dist/
+│   ├── dict.js                      # 归一化词库（@require + 运行时同步源）
+│   └── github-chinese-full.user.js  # 完整版（词库内联）
+├── tests/engine.test.mjs            # jsdom 回归测试
+├── scripts/sync-upstream.mjs        # 同步上游词库
+├── .github/workflows/
+│   ├── sync-upstream.yml            # 定时同步 + 自动发版提交
+│   └── build.yml                    # 构建校验 + 测试
+└── main.user.js                     # 精简版（内联核心词库 + @require 完整词库）
 ```
 
-## 构建
+## 本地开发
+
+需要 Node.js 20+。
 
 ```sh
-node build.mjs
+npm install
+npm run build     # 生成 main.user.js / dist/dict.js / dist/github-chinese-full.user.js
+npm test          # jsdom 回归测试（无需网络）
+npm run sync      # 手动同步上游词库
 ```
 
-会重新生成 `main.user.js` 与 `dist/github-chinese-selfcontained.user.js`，并对两个产物执行 `node --check` 语法校验。
+可选的真实页面检查（需要能访问 github.com，且本机有 Playwright Chromium）：
 
-## 发布
+```sh
+npm run test:e2e
+```
 
-**GitHub**
+### 关于 `dict-sha.txt`
 
-1. 新建仓库（本目录即仓库根），推送到 `main` 分支；
-2. 因为 `main.user.js` 里的 `@require` / `@downloadURL` 指向
-   `https://raw.githubusercontent.com/FVsonar/github-chinese/main/...`，
-   仓库名/用户名或分支名不同的话，改 `build.mjs` 顶部的 `REPO` / `RAW` 后重新构建；
-3. 打 tag 并上传 `dist/github-chinese-selfcontained.user.js` 作为 Release 附件。
+`@require` 必须指向一个包含 `dist/dict.js` 的 commit（GreasyFork 只收这种形式）。CI 先提交词库数据，再把该 commit 的 SHA 写入 `dict-sha.txt`，然后重建脚本并提交；日常构建会读取它，保证产物可复现。
 
-**GreasyFork**
+本地没有 `dict-sha.txt` 时，构建会回退到 `@main`（仅脚本管理器可用，GreasyFork 会拒收）。正式发布走 CI，或手动：
 
-1. 先打好与 `@version` 同名的 tag（如 `v1.0.0`）并推送，**因为 `@require` 指向的就是这个 tag**；
-2. 打开 <https://greasyfork.org/zh-CN/scripts/new>，粘贴 `main.user.js` 的内容（**不要**贴自包含版，2 MB 体积大且不利于审核）；
-3. “附加信息 → 源地址” 填 `https://github.com/FVsonar/github-chinese`，即可开启 GitHub 同步自动更新；
-4. 由于同时发布了 GitHub 仓库，建议在描述里同时给出两个安装入口。
+```sh
+# 提交 dist/dict.js 之后
+npm run pin        # 写入 dict-sha.txt 并重建
+```
 
-> 注意事项：
-> - `@require` 必须指向 GreasyFork [认可的 CDN](https://greasyfork.org/en/help/cdns)，且 jsDelivr 的 GitHub 来源必须是 commit SHA 形式；
-> - **词库更新时**：改完 `locals.js` 先提交拿到 commit SHA，把 `build.mjs` 的 `LOCALS_REF` 换成它，再 `node build.mjs`、`git commit`、打新 tag；
-> - 不要在 GreasyFork 上放体积接近 2 MB 的自包含版（会被拒或触发人工审核）。
+## 维护与发布
+
+- **上游词库**：`.github/workflows/sync-upstream.yml` 每 6 小时抓取 `maboloshi/github-chinese` 的 `locals.js`，有变化就递增版本、重建、提交。两次提交一次性 push，避免中间态触发构建校验。
+- **构建校验**：`build.yml` 在 push 时重新构建并执行测试；产物与源码不一致会直接失败。
+- **GreasyFork**：首次上架时粘贴 `main.user.js` 内容，源地址填本仓库即可开启从 GitHub 同步。之后 CI 的版本递增会通过 GreasyFork 的源同步和脚本管理器的 `@updateURL` 两条路径到达用户。
+- **词库更新不需要发脚本**：运行时同步会在 6 小时内把新词库拉到用户本地缓存。
+- **改了 `overrides.json` 或引擎后**，请递增 `version.json` 的 `build`（CI 同步上游时会自动递增）；词库代次包含脚本版本，否则运行时同步不会识别为新词库。
+
+## 已知边界
+
+- 只翻译界面文案。仓库名、用户名、议题/PR 标题、README、评论、提交信息、代码、文件名保持原文。
+- 上游有 460 条用函数做动态替换的规则（日期、相对时间、表情回应、账单表格等），函数无法安全序列化，构建时跳过；日期和相对时间由引擎内置格式化接管，其余长尾动态文案可能保持英文。
+- 极少数第三方/实验性页面结构变化可能导致个别文案漏翻；脚本菜单里可开启「收集未翻译词条」，导出后补充到 `overrides.json`。
 
 ## 上游与致谢
 
-本项目的**引擎与全部词条**来自下列开源项目，遵循 **GPL-3.0** 许可：
-
-- [maboloshi/github-chinese](https://github.com/maboloshi/github-chinese) — 沙漠之子（维护者）
-- 原项目作者：楼教主（<http://www.52cik.com/>）
-
-词库版本：`1.9.4.4-2026-09-11`。本仓库只做了打包方式的调整（自包含构建、构建脚本、发布整理）与少量元数据修改；**翻译内容不是本项目作者的原创劳动**，请在再分发时保留上游署名与 GPL-3.0 许可。
+引擎为本项目重写；**词条数据**来自 [maboloshi/github-chinese](https://github.com/maboloshi/github-chinese)（沙漠之子）与原作者楼教主（<http://www.52cik.com/>），遵循 **GPL-3.0**。请再分发时保留上游署名与许可。
 
 ## 许可证
 

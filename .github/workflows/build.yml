@@ -1,0 +1,36 @@
+name: Build check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - run: npm ci
+
+      - name: Build
+        run: node build.mjs
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Verify committed artifacts are up to date
+        if: github.event_name == 'push'
+        run: |
+          if ! git diff --exit-code -- main.user.js dist/; then
+            echo "::error::构建产物与源码不一致，请本地执行 node build.mjs 后提交"
+            exit 1
+          fi

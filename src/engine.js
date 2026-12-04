@@ -30,11 +30,12 @@
         SYNC_FAIL_TTL: 60 * 60 * 1000,
         // 词库更新源：jsDelivr 主源 + 备用源（@main 永远指向仓库最新提交）
         DICT_URLS: [
-            'https://cdn.jsdelivr.net/gh/FVsonar/github-chinese@main/dist/dict.js',
-            'https://fastly.jsdelivr.net/gh/FVsonar/github-chinese@main/dist/dict.js',
-            'https://gcore.jsdelivr.net/gh/FVsonar/github-chinese@main/dist/dict.js',
-            'https://testingcf.jsdelivr.net/gh/FVsonar/github-chinese@main/dist/dict.js',
-            'https://raw.githubusercontent.com/FVsonar/github-chinese/main/dist/dict.js'
+            'https://cdn.jsdelivr.net/gh/FVsonar/github-chinese@latest/dist/dict.js',
+            'https://fastly.jsdelivr.net/gh/FVsonar/github-chinese@latest/dist/dict.js',
+            'https://gcore.jsdelivr.net/gh/FVsonar/github-chinese@latest/dist/dict.js',
+            'https://testingcf.jsdelivr.net/gh/FVsonar/github-chinese@latest/dist/dict.js',
+            'https://raw.githubusercontent.com/FVsonar/github-chinese/main/dist/dict.js',
+            'https://cdn.jsdelivr.net/gh/FVsonar/github-chinese@main/dist/dict.js'
         ],
         // 页面类型无法识别时的兜底映射
         PAGE_BASE: {

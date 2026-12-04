@@ -369,8 +369,8 @@ if (dictSha) {
     console.warn('! 无法校验 ' + dictSha.slice(0, 7) + ' 中的 dist/dict.js（可能是浅克隆），仍使用 dict-sha.txt');
   }
 }
-const dictURL = dictSha ? `${CDN}@${dictSha}/dist/dict.js` : `${CDN}@main/dist/dict.js`;
-if (!dictSha) console.warn('! 未找到可用的词库 commit SHA，@require 暂用 @main（GreasyFork 不收这种形式，发布请走 CI）');
+const dictURL = dictSha ? `${CDN}@${dictSha}/dist/dict.js` : `${CDN}@latest/dist/dict.js`;
+if (!dictSha) console.warn('! 未找到可用的词库 commit SHA，@require 暂用 @latest（GreasyFork 不收这种形式，发布请走 CI）');
 
 function header({ selfPath, requireDict }) {
   return [
@@ -413,8 +413,9 @@ function header({ selfPath, requireDict }) {
   ].join('\n');
 }
 
-const slimHeader = header({ selfPath: CDN + '@main/main.user.js', requireDict: true });
-const fullHeader = header({ selfPath: CDN + '@main/dist/github-chinese-full.user.js', requireDict: false });
+// jsDelivr 的 @main 分支解析缓存可能长时间陈旧；@latest 按 tag 解析，发版后即可用。
+const slimHeader = header({ selfPath: CDN + '@latest/main.user.js', requireDict: true });
+const fullHeader = header({ selfPath: CDN + '@latest/dist/github-chinese-full.user.js', requireDict: false });
 
 const metaLiteral = JSON.stringify({ v: VERSION, dict: DICT_VERSION, sha: dictSha || null });
 const coreLiteral = JSON.stringify(core);

@@ -14,16 +14,16 @@ v2 重新设计了引擎，重点解决四个老问题：**译得不准、覆盖
 
 **词库自动同步。** 脚本启动后空闲时从 jsDelivr 拉取 `dist/dict.js`，与本地版本比较，更新后写入脚本管理器缓存并立即重扫当前页；下次打开页面直接从缓存读取，无网络等待。仓库内的 GitHub Actions 每 6 小时同步上游 [maboloshi/github-chinese](https://github.com/maboloshi/github-chinese) 的词库并自动递增版本。
 
-**更新链路。** 脚本的 `@updateURL` 指向 jsDelivr 的 `@main`，脚本管理器按自身周期检查更新；词库则独立于脚本更新，不必等脚本发版。CI 提交 `dist/dict.js` 后会把 `@require` 固定到该 commit 的 SHA，满足 GreasyFork 的 CDN 白名单要求。
+**更新链路。** 脚本的 `@updateURL` 指向 jsDelivr 的 `@latest`，脚本管理器按自身周期检查更新；词库则独立于脚本更新，不必等脚本发版。CI 提交 `dist/dict.js` 后会把 `@require` 固定到该 commit 的 SHA，满足 GreasyFork 的 CDN 白名单要求。
 
 ## 安装
 
 | 方式 | 链接 | 说明 |
 | --- | --- | --- |
 | GreasyFork | <https://greasyfork.org/zh-CN/scripts/596491> | 推荐；上架版本更新到 2.0.0 后可用 |
-| jsDelivr 精简版（国内） | <https://cdn.jsdelivr.net/gh/FVsonar/github-chinese@main/main.user.js> | 国内网络通常可用，篡改猴会弹出安装页 |
+| jsDelivr 精简版（国内） | <https://cdn.jsdelivr.net/gh/FVsonar/github-chinese@latest/main.user.js> | 国内网络通常可用，篡改猴会弹出安装页 |
 | GitHub Raw | <https://raw.githubusercontent.com/FVsonar/github-chinese/main/main.user.js> | 篡改猴会弹出安装页 |
-| jsDelivr 完整版 | <https://cdn.jsdelivr.net/gh/FVsonar/github-chinese@main/dist/github-chinese-full.user.js> | 词库全部内联，不依赖安装时下载 |
+| jsDelivr 完整版 | <https://cdn.jsdelivr.net/gh/FVsonar/github-chinese@latest/dist/github-chinese-full.user.js> | 词库全部内联，不依赖安装时下载 |
 | 自包含完整版（GitHub） | [`dist/github-chinese-full.user.js`](https://github.com/FVsonar/github-chinese/blob/main/dist/github-chinese-full.user.js) | 词库全部内联，适合网络受限环境 |
 
 精简版和完整版 **二选一**：`@name` + `@namespace` 相同，安装另一个会直接覆盖升级。
@@ -38,7 +38,7 @@ locals.js (上游数据)
       ▼
 dist/dict.js ── @require（固定 commit SHA）──┐
       │                                      ▼
-      └── 运行时 6 小时检查 @main ──────► src/engine.js（内联核心词库兜底）
+      └── 运行时 6 小时检查 @latest ──────► src/engine.js（内联核心词库兜底）
                                              │
                                              ▼
                                       GitHub 页面 DOM
@@ -89,7 +89,7 @@ npm run test:e2e
 
 `@require` 必须指向一个包含 `dist/dict.js` 的 commit（GreasyFork 只收这种形式）。CI 先提交词库数据，再把该 commit 的 SHA 写入 `dict-sha.txt`，然后重建脚本并提交；日常构建会读取它，保证产物可复现。
 
-本地没有 `dict-sha.txt` 时，构建会回退到 `@main`（仅脚本管理器可用，GreasyFork 会拒收）。正式发布走 CI，或手动：
+本地没有 `dict-sha.txt` 时，构建会回退到 `@latest`（仅脚本管理器可用，GreasyFork 会拒收）。正式发布走 CI，或手动：
 
 ```sh
 # 提交 dist/dict.js 之后

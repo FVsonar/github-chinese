@@ -1,6 +1,6 @@
 {
   "name": "github-chinese",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "private": true,
   "description": "GitHub 网页界面汉化用户脚本：即时翻译、全站词库兜底、词库自动同步",
   "type": "module",

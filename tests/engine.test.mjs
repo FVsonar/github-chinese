@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { JSDOM } from 'jsdom';
 
+const VERSION = JSON.parse(fs.readFileSync('package.json', 'utf8')).version;
 const DICT_CODE = fs.readFileSync('dist/dict.js', 'utf8');
 const SCRIPT = fs.readFileSync('main.user.js', 'utf8')
   .replace(/^\/\/ ==UserScript==[\s\S]*?\/\/ ==\/UserScript==\n/, '');
@@ -59,7 +60,7 @@ test('基础翻译、属性、标题与用户内容保护', async () => {
   await tick();
   const doc = window.document;
   assert.equal(doc.documentElement.lang, 'zh-CN');
-  assert.equal(doc.documentElement.getAttribute('data-ghc-version'), '2.0.1');
+  assert.equal(doc.documentElement.getAttribute('data-ghc-version'), VERSION);
   assert.equal(doc.querySelector('header button').textContent, '产品');
   assert.equal(doc.querySelectorAll('header button')[1].textContent, '通知');
   assert.equal(doc.querySelector('a').textContent, '跳到主要内容');

@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 安装、升级与排障
+    url: https://github.com/FVsonar/github-chinese/blob/main/docs/INSTALL.md
+    about: 先确认版本、Tampermonkey 与「允许用户脚本」设置
+  - name: 开发 / 发版 / 踩坑
+    url: https://github.com/FVsonar/github-chinese/blob/main/docs/MAINTAINER.md
+    about: 构建、发版、CDN、GreasyFork 与测试说明
+  - name: GreasyFork 安装页
+    url: https://greasyfork.org/zh-CN/scripts/596491
+    about: 通过 GreasyFork 安装与接收更新

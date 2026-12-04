@@ -34,7 +34,10 @@ scripts/sync-upstream.mjs      # 同步上游词库
 scripts/pin-dict.mjs           # 把 HEAD 固定成词库 commit 并重建
 .github/workflows/build.yml    # push 时构建 + 测试 + 产物一致性校验
 .github/workflows/sync-upstream.yml  # 定时同步 + 自动 tag
+.github/workflows/releases.yml       # 为每个 v2 tag 补建 Release（附件：精简版/完整版）
 .github/workflows/purge-cdn.yml      # tag 时清理 jsDelivr 缓存
+.github/ISSUE_TEMPLATE/        # Bug / 翻译补充表单
+CONTRIBUTING.md / SECURITY.md  # 贡献与安全说明
 ```
 
 ## 本地开发
@@ -112,6 +115,8 @@ git push origin main
 git tag -a v2.0.3 -m "v2.0.3"
 git push origin v2.0.3
 ```
+
+`releases.yml` 会在 push main / tag 后检查所有 `v2.*` tag，缺 Release 的自动创建，附件为 `main.user.js` + `github-chinese-full.user.js`；最新 tag 标记为 Latest。发布后检查 <https://github.com/FVsonar/github-chinese/releases>。
 
 顺序很重要：`npm run pin` 会读取 `git rev-parse HEAD`，如果 HEAD 还没有 `dist/dict.js`，它会拒绝执行或回退。
 

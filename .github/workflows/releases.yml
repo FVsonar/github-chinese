@@ -1,0 +1,55 @@
+name: Releases
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: releases
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Ensure a GitHub Release exists for every v2 tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git fetch --tags --force
+          TAGS=$(git tag -l 'v2.*' --sort=v:refname)
+          LATEST=$(echo "$TAGS" | tail -n 1)
+          echo "tags: $TAGS"
+          echo "latest: $LATEST"
+          for tag in $TAGS; do
+            if gh release view "$tag" >/dev/null 2>&1; then
+              echo "release exists: $tag"
+              continue
+            fi
+            echo "creating release: $tag"
+            git checkout -f "$tag"
+            ASSETS="main.user.js"
+            if [ -f "dist/github-chinese-full.user.js" ]; then
+              ASSETS="$ASSETS dist/github-chinese-full.user.js"
+            fi
+            gh release create "$tag" $ASSETS \
+              --title "$tag" \
+              --generate-notes \
+              --latest=false
+          done
+          if [ -n "$LATEST" ]; then
+            gh release edit "$LATEST" --latest
+          fi

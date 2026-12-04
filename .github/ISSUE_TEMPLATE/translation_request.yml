@@ -1,0 +1,48 @@
+name: 翻译补充 / Translation request
+description: 请求补充一条漏翻的界面文案
+title: "[翻译] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        只提交 GitHub 的**界面文案**。仓库名、用户名、README、评论、提交信息、代码、文件名属于用户内容，不会翻译。
+  - type: input
+    id: url
+    attributes:
+      label: 页面 URL
+      placeholder: https://github.com/...
+    validations:
+      required: true
+  - type: input
+    id: english
+    attributes:
+      label: 英文原文
+      description: 尽量完整、原样复制，包括标点和大小写。
+      placeholder: Edit repository details
+    validations:
+      required: true
+  - type: input
+    id: chinese
+    attributes:
+      label: 建议译文
+      placeholder: 编辑仓库详情
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: 出现位置 / 上下文
+      description: 截图或说明它属于哪个区域。
+  - type: input
+    id: version
+    attributes:
+      label: 脚本版本
+      description: `document.documentElement.dataset.ghcVersion`
+      placeholder: 2.0.3
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: 确认
+      options:
+        - label: 这段文字是 GitHub 界面文案，不是用户内容
+          required: true

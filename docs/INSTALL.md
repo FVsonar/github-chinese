@@ -13,8 +13,11 @@
 | GreasyFork | <https://greasyfork.org/zh-CN/scripts/596491> | 推荐，自动更新 |
 | jsDelivr 精简版 | <https://cdn.jsdelivr.net/gh/FVsonar/github-chinese@latest/main.user.js> | 国内网络通常可用 |
 | jsDelivr 完整版 | <https://cdn.jsdelivr.net/gh/FVsonar/github-chinese@latest/dist/github-chinese-full.user.js> | 词库全内联，适合网络受限 |
+| GitHub Releases | <https://github.com/FVsonar/github-chinese/releases> | 下载附件 `main.user.js` / `github-chinese-full.user.js` |
 
 精简版和完整版 **二选一**，`@name` + `@namespace` 相同，安装另一个会覆盖升级。
+
+每个 `v2.*` Release 都带两个附件；适合直接下载 .user.js 拖进浏览器安装。
 
 ### Edge 额外设置
 

@@ -1,0 +1,70 @@
+name: 汉化问题 / Bug
+description: 报告漏翻、错翻、脚本不生效或页面异常
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈。请先看 [安装与排障](https://github.com/FVsonar/github-chinese/blob/main/docs/INSTALL.md)，并确认页面 Console 中的 `document.documentElement.dataset.ghcVersion` 是当前版本。
+  - type: input
+    id: version
+    attributes:
+      label: 脚本版本
+      description: 在 GitHub 页面 Console 执行 `document.documentElement.dataset.ghcVersion`
+      placeholder: 2.0.3
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: 浏览器
+      placeholder: Microsoft Edge 158 / Chrome 145 / Firefox 140
+    validations:
+      required: true
+  - type: input
+    id: manager
+    attributes:
+      label: 脚本管理器
+      placeholder: Tampermonkey 5.5.1 / Violentmonkey 2.29
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: 出问题的页面 URL
+      placeholder: https://github.com/...
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: 实际表现
+      description: 哪一块没有翻译/翻错了？最好附截图。
+      placeholder: 右侧 Packages、Contributors 仍是英文……
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期望的译文
+      placeholder: Packages → 软件包
+  - type: textarea
+    id: console
+    attributes:
+      label: Console 报错
+      description: 只贴与 `[GHC]` 或脚本相关的错误，不要贴 Cookie、Token、账号信息。
+      render: text
+  - type: textarea
+    id: screenshot
+    attributes:
+      label: 截图
+      description: 可直接拖拽图片到输入框。
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: 确认
+      options:
+        - label: 已确认版本是当前最新版，且 Tampermonkey / 浏览器「允许用户脚本」已启用
+          required: true
+        - label: 没有在公开内容里包含 Token、Cookie 或私人数据
+          required: true

@@ -1,5 +1,9 @@
 # GitHub 汉化脚本 v2
 
+[![Release](https://img.shields.io/github/v/release/FVsonar/github-chinese?display_name=tag&label=release)](https://github.com/FVsonar/github-chinese/releases)
+[![License](https://img.shields.io/github/license/FVsonar/github-chinese)](LICENSE)
+[![GreasyFork](https://img.shields.io/badge/GreasyFork-2.0.3-0f9d58)](https://greasyfork.org/zh-CN/scripts/596491)
+
 把 GitHub 网页界面汉化成简体中文的用户脚本，适用于 **篡改猴 / Tampermonkey**、**Violentmonkey** 等脚本管理器。
 
 v2 重写了引擎，重点解决四个老问题：**译得不准、覆盖不全、切换时闪英文、词库/脚本不会自动更新**。
@@ -33,6 +37,17 @@ v2 重写了引擎，重点解决四个老问题：**译得不准、覆盖不全
 | 自包含完整版（GitHub） | [`dist/github-chinese-full.user.js`](https://github.com/FVsonar/github-chinese/blob/main/dist/github-chinese-full.user.js) | 词库全内联 |
 
 精简版和完整版 **二选一**，`@name` + `@namespace` 相同，安装另一个会覆盖升级。
+
+## 发行版
+
+每个 `v2.*` tag 都有对应的 GitHub Release，附件包含：
+
+- `main.user.js`：精简版；
+- `github-chinese-full.user.js`：完整版。
+
+<https://github.com/FVsonar/github-chinese/releases>
+
+Release 由 `.github/workflows/releases.yml` 自动补建/更新：push main 或 tag 时会检查所有 v2 tag，缺哪个补哪个，并把最新 tag 标记为 Latest。
 
 ### 安装后确认版本
 
@@ -93,10 +108,18 @@ dist/dict.js ── @require（固定 commit SHA）──┐
 ├── scripts/
 │   ├── sync-upstream.mjs            # 同步上游词库
 │   └── pin-dict.mjs                 # 固定词库 commit 并重建
-├── .github/workflows/
-│   ├── sync-upstream.yml            # 定时同步 + 自动 tag
-│   ├── build.yml                    # 构建校验 + 测试
-│   └── purge-cdn.yml                # tag 时清理 jsDelivr 缓存
+├── .github/
+│   ├── ISSUE_TEMPLATE/              # Bug / 翻译补充表单
+│   ├── PULL_REQUEST_TEMPLATE.md
+│   └── workflows/
+│       ├── sync-upstream.yml        # 定时同步 + 自动 tag
+│       ├── build.yml                # 构建校验 + 测试
+│       ├── releases.yml             # 自动补建 v2 tag 的 Release
+│       └── purge-cdn.yml            # tag 时清理 jsDelivr 缓存
+├── CONTRIBUTING.md                  # 贡献指南
+├── SECURITY.md                      # 安全报告
+├── .gitattributes                   # 强制 LF，避免 CRLF 污染构建
+├── .editorconfig
 └── main.user.js                     # 精简版（内联核心词库 + @require 完整词库）
 ```
 

@@ -45,6 +45,7 @@ npm run build
 - [ ] `npm test` 通过。
 - [ ] `npm run test:e2e` 通过（或说明网络原因跳过）。
 - [ ] 改了词条/引擎时，递增 `version.json` 的 build。
+- [ ] 在 `CHANGELOG.md` 添加对应 `## x.y.z` 段落（Release 说明由它生成）。
 - [ ] 涉及 `@require` 时，执行 `npm run pin`，提交 `dict-sha.txt` 和产物。
 - [ ] 没有把用户内容纳入翻译。
 - [ ] 新增文案附截图/页面 URL。

@@ -118,6 +118,8 @@ git push origin v2.0.3
 
 `releases.yml` 会在 push main / tag 后检查所有 `v2.*` tag，缺 Release 的自动创建，附件为 `main.user.js` + `github-chinese-full.user.js`；最新 tag 标记为 Latest。发布后检查 <https://github.com/FVsonar/github-chinese/releases>。
 
+Release 说明由 `scripts/release-notes.mjs` 从 `CHANGELOG.md` 对应版本段落生成，包含安装/更新链接、更新内容、附件说明、验证与完整 compare 链接；已存在的 Release 在每次 push 时也会同步更新说明。**发版前必须在 CHANGELOG 添加 `## x.y.z` 段落**，否则会回退到 GitHub 自动生成的“Full Changelog”占位内容。
+
 顺序很重要：`npm run pin` 会读取 `git rev-parse HEAD`，如果 HEAD 还没有 `dist/dict.js`，它会拒绝执行或回退。
 
 ### CI 自动发布词库

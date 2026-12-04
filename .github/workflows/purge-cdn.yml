@@ -1,0 +1,26 @@
+name: Purge jsDelivr cache
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  purge:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Purge @latest and @main
+        run: |
+          for path in \
+            "@latest/main.user.js" \
+            "@latest/dist/github-chinese-full.user.js" \
+            "@latest/dist/dict.js" \
+            "@main/main.user.js" \
+            "@main/dist/github-chinese-full.user.js" \
+            "@main/dist/dict.js"; do
+            echo "purging $path"
+            curl -fsS "https://purge.jsdelivr.net/gh/FVsonar/github-chinese/$path" || true
+          done

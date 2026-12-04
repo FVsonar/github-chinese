@@ -53,3 +53,10 @@ jobs:
       - name: Push both commits at once
         if: env.NO_CHANGES != '1'
         run: git push
+
+      - name: Tag release and trigger CDN purge
+        if: env.NO_CHANGES != '1'
+        run: |
+          VERSION=$(node -p "const v=require('./version.json'); v.major+'.'+v.minor+'.'+v.build")
+          git tag -a "v$VERSION" -m "sync: v$VERSION"
+          git push origin "v$VERSION"

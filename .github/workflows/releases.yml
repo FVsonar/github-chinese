@@ -34,21 +34,40 @@ jobs:
           LATEST=$(echo "$TAGS" | tail -n 1)
           echo "tags: $TAGS"
           echo "latest: $LATEST"
+          # 先基于 main 的 CHANGELOG 生成所有 tag 的说明，再切换 tag 取附件
           for tag in $TAGS; do
+            NOTES_FILE="/tmp/release-notes-$tag.md"
+            if [ -f scripts/release-notes.mjs ] && node scripts/release-notes.mjs "$tag" > "$NOTES_FILE" 2>/dev/null && [ -s "$NOTES_FILE" ]; then
+              echo "notes: $tag"
+            fi
+          done
+
+          for tag in $TAGS; do
+            NOTES_FILE="/tmp/release-notes-$tag.md"
+            HAVE_NOTES=0
+            if [ -s "$NOTES_FILE" ]; then
+              HAVE_NOTES=1
+            fi
+
             if gh release view "$tag" >/dev/null 2>&1; then
               echo "release exists: $tag"
+              if [ "$HAVE_NOTES" = "1" ]; then
+                gh release edit "$tag" --notes-file "$NOTES_FILE"
+              fi
               continue
             fi
+
             echo "creating release: $tag"
             git checkout -f "$tag"
             ASSETS="main.user.js"
             if [ -f "dist/github-chinese-full.user.js" ]; then
               ASSETS="$ASSETS dist/github-chinese-full.user.js"
             fi
-            gh release create "$tag" $ASSETS \
-              --title "$tag" \
-              --generate-notes \
-              --latest=false
+            if [ "$HAVE_NOTES" = "1" ]; then
+              gh release create "$tag" $ASSETS --title "$tag" --notes-file "$NOTES_FILE" --latest=false
+            else
+              gh release create "$tag" $ASSETS --title "$tag" --generate-notes --latest=false
+            fi
           done
           if [ -n "$LATEST" ]; then
             gh release edit "$LATEST" --latest

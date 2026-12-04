@@ -30,6 +30,9 @@ const HTML = `<!doctype html><html lang="en"><head>
 <div class="relative">6 minutes ago</div>
 <div class="QueryBuilder-StyledInputContainer"><span id="query">is:issue state:open</span></div>
 <span id="query2">is:issue</span>
+<li class="mt-2"><h2 id="sidebar-releases">Releases</h2></li>
+<span id="chars">290 characters remaining</span>
+<span id="pin">Pin</span>
 </body></html>`;
 
 function boot({ url = 'https://github.com/owner/repo/issues?ghc_debug=1', html = HTML, full = true } = {}) {
@@ -56,6 +59,7 @@ test('基础翻译、属性、标题与用户内容保护', async () => {
   await tick();
   const doc = window.document;
   assert.equal(doc.documentElement.lang, 'zh-CN');
+  assert.equal(doc.documentElement.getAttribute('data-ghc-version'), '2.0.1');
   assert.equal(doc.querySelector('header button').textContent, '产品');
   assert.equal(doc.querySelectorAll('header button')[1].textContent, '通知');
   assert.equal(doc.querySelector('a').textContent, '跳到主要内容');
@@ -76,6 +80,10 @@ test('基础翻译、属性、标题与用户内容保护', async () => {
   assert.equal(doc.querySelector('#query').textContent, 'is:issue state:open');
   assert.equal(doc.querySelector('#query2').textContent, 'is:issue');
   assert.equal(window.__GHC__.translate('state:open'), null);
+  assert.equal(doc.querySelector('#sidebar-releases').textContent, '发行版');
+  assert.equal(doc.querySelector('#chars').textContent, '还可输入 290 个字符');
+  assert.equal(doc.querySelector('#pin').textContent, '置顶');
+  assert.equal(window.__GHC__.translate('Edit repository details'), '编辑仓库详情');
 });
 
 test('动态新增节点会被即时翻译', async () => {

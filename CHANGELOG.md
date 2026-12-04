@@ -1,5 +1,12 @@
 # 更新日志
 
+## 2.0.1
+
+- 修复登录态仓库侧栏可能被 `li.mt-2` 忽略规则整体跳过的问题（Releases / Packages / Contributors / Languages）。
+- 补充 `Pin / Unpin / Pin to profile`、`Edit repository details`、`x characters remaining` 等文案；`Edit repository details` 改为更准确的「编辑仓库详情」。
+- 页面根节点写入 `data-ghc-version`，控制台启动日志输出实际脚本版本与词库版本，便于确认是否真的运行在 2.0.1 而不是旧缓存。
+- 搜索限定符（`is:issue`、`state:open`）保持原文，不再被翻译。
+
 ## 2.0.0
 
 引擎重写，针对「效果不满意 / 覆盖率不足 / 替换延迟 / 不能自动同步」四个问题：

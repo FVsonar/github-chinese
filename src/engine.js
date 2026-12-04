@@ -476,6 +476,8 @@
         // 这些旧规则会阻断 v2 的覆盖率目标
         if (/^header\.GlobalNav/.test(sel)) return false;
         if (/^qbsearch-input/.test(sel)) return false;
+        // 登录态仓库侧栏的 Releases / Packages / Contributors / Languages 常用 li.mt-2
+        if (sel === 'li.mt-2') return false;
         if (/^input$/.test(sel) || /^textarea$/.test(sel)) return false;
         if (/contenteditable/.test(sel)) return false;
         return true;
@@ -1065,6 +1067,11 @@
         }
         S.dict = picked.d;
         S.enabled = GM.get('ghc.enabled', true) !== false;
+        try {
+            document.documentElement.setAttribute('data-ghc-version', META && META.v ? META.v : 'dev');
+            console.info('[GHC] v' + (META && META.v ? META.v : 'dev')
+                + ' 已启动；词库 ' + (S.dict.m.v || '') + ' (' + S.dict.m.g + ')，来源 ' + picked.src);
+        } catch (e) { /* 忽略 */ }
         S.collectMissing = GM.get('ghc.collect', false) === true;
         try {
             const saved = GM.get('ghc.missing', '');

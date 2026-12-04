@@ -172,7 +172,12 @@
     "The basics for individuals and organizations": "适用于个人和组织的基础功能",
     "Create a free organization": "创建免费组织",
     "Includes:": "包含：",
-    "Compare plans": "比较计划"
+    "Compare plans": "比较计划",
+    "Edit repository details": "编辑仓库详情",
+    "Repository details": "仓库详情",
+    "Pin": "置顶",
+    "Unpin": "取消置顶",
+    "Pin to profile": "置顶到个人资料"
   },
   "pages": {
     "repository": {
